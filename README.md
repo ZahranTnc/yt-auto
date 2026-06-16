@@ -1,68 +1,107 @@
-# YTAuto — Free YouTube Video Generator
+# YTAuto - Local Text-to-Video Animation Generator
 
-Generate long-form YouTube videos automatically using 100% free services.
+YTAuto is a local web app for turning written sections into narrated animated MP4 videos.
+It is designed to be free to run, self-hosted, and safe to publish publicly without exposing API keys.
 
-## Free services used
-- **Script**: Google Gemini API free tier (gemini-1.5-flash)
-- **Images**: Pollinations.ai (no auth, no cost)
-- **Voiceover**: edge-tts (Microsoft Edge TTS, no auth, no cost)
-- **Video assembly**: MoviePy + ffmpeg (local, free)
+## What It Does
+
+1. Write or generate a video script split into sections.
+2. Choose a narrator voice.
+3. Generate voiceover audio with Edge TTS.
+4. Render local stickman-style animation clips.
+5. Assemble the clips and audio into a final MP4 using MoviePy/ffmpeg.
+6. Download the generated video.
+
+## Privacy and API Notes
+
+The video rendering and final MP4 generation run locally on your machine.
+LLM script generation is optional:
+
+- `none`: disable LLM generation and write scripts manually.
+- `gemini`: use Google Gemini with your own API key.
+- `ollama`: use a local Ollama model.
+- `openai_compatible`: use any provider with an OpenAI-compatible `/v1/chat/completions` API.
+
+No API keys are committed to this repository. Create your own `backend/.env` from `backend/.env.example`.
 
 ## Setup
 
-### 1. Get a free Gemini API key
-Go to https://aistudio.google.com/apikey and create a free key.
+### 1. Backend
 
-### 2. Install Python dependencies
-```
+```bash
 cd backend
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
+copy .env.example .env
 ```
 
-### 3. Configure your key
-```
-cp .env.example .env
-# Edit .env and set GEMINI_API_KEY=your_key_here
+Edit `backend/.env`.
+
+Manual mode:
+
+```env
+LLM_PROVIDER=none
 ```
 
-### 4. Install frontend dependencies
-```
-cd frontend
-npm install
+Gemini:
+
+```env
+LLM_PROVIDER=gemini
+LLM_MODEL=gemini-1.5-flash
+LLM_API_KEY=your_gemini_api_key_here
 ```
 
-## Running
+Ollama local:
 
-Open two terminals:
-
-**Terminal 1 — Backend:**
+```env
+LLM_PROVIDER=ollama
+LLM_MODEL=llama3.1
+LLM_BASE_URL=http://localhost:11434
 ```
-cd backend
+
+OpenAI-compatible provider:
+
+```env
+LLM_PROVIDER=openai_compatible
+LLM_MODEL=your_model_name
+LLM_API_KEY=your_provider_api_key
+LLM_BASE_URL=https://api.your-provider.com/v1
+```
+
+Run the backend:
+
+```bash
 uvicorn main:app --reload --port 8000
 ```
 
-**Terminal 2 — Frontend:**
-```
+### 2. Frontend
+
+```bash
 cd frontend
+npm install
 npm run dev
 ```
 
-Open http://localhost:3000
+Open:
 
-## Pipeline
+```text
+http://localhost:3000
+```
 
-1. Pick a template (POV Ranking / Historical / Story)
-2. Enter your topic + number of sections + narrator voice
-3. Gemini generates the full script with section labels, narration, and image prompts
-4. Review and edit the script
-5. Click Generate — the system:
-   - Generates voiceover per section (edge-tts, free)
-   - Generates an AI image per section (Pollinations.ai, free)
-   - Applies Ken Burns zoom/pan effect to each image
-   - Stitches everything into a final MP4
-6. Download your MP4
+## API Endpoints
 
-## Estimated times
-- 6 sections: ~3-5 minutes to generate
-- 10 sections: ~6-9 minutes to generate
-(Image generation is the bottleneck — Pollinations.ai is free but not instant)
+- `POST /api/create-job`: create a job from a manually written script.
+- `POST /api/generate-script`: generate a script using the configured LLM provider.
+- `POST /api/generate-video`: start the voiceover, animation, and video assembly pipeline.
+- `GET /api/job/{job_id}`: check generation progress.
+- `GET /api/download/{job_id}`: download the generated MP4.
+
+## Public Repo Safety
+
+Before pushing to GitHub:
+
+- Keep `backend/.env` private.
+- Commit `backend/.env.example`.
+- Do not commit `backend/outputs/`.
+- Do not commit generated `.mp4` or `.mp3` files.
