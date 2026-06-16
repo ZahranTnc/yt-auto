@@ -1,0 +1,31 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+.next/
+out/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Generated media
+backend/outputs/
+*.mp4
+*.mp3
+*.wav
+
+# Local/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
